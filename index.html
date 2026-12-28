@@ -206,7 +206,14 @@ $("expo").onclick=async()=>{
   const ws=XLSX.utils.json_to_sheet(rows);ws["!cols"]=[12,22,32,32,12,48].map(wch=>({wch}));
   for(let r=1;r<=rows.length;r++){const c=ws["E"+(r+1)];if(c)c.z="#,##0.00"}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Gastos");
-  zip.file("Gastos.xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
+  {const src=items.filter(i=>fold(i.folder).id===cur).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+const imp=src.map(i=>{const km=i.category===KM;const kms=num(i.kms),fecha=i.date?i.date.split("-").reverse().join("/"):"";
+ return km?{"Tarea proyecto":"","Concepto gasto":"Kilometraje","Descripción":i.name,"Facturable":"No","Fecha gasto":fecha,"Cantidad":kms,"Coste unitario":i.kmRate||(kms?num(i.price)/kms:0.32),"Importe total":"","Divisa":"EURO"}
+ :{"Tarea proyecto":"","Concepto gasto":i.category,"Descripción":i.name,"Facturable":"No","Fecha gasto":fecha,"Cantidad":1,"Coste unitario":num(i.price),"Importe total":"","Divisa":"EURO"}});
+const wi=XLSX.utils.json_to_sheet(imp,{header:["Tarea proyecto","Concepto gasto","Descripción","Facturable","Fecha gasto","Cantidad","Coste unitario","Importe total","Divisa"]});
+const wbi=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wbi,wi,"Línea nota de gasto");
+zip.file("Importar-Dynamics.xlsx",XLSX.write(wbi,{bookType:"xlsx",type:"array"}));}
+zip.file("Gastos.xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
   const safe=f.name.replace(/[\\/:*?"<>|]/g,"-");
   ready=new File([await zip.generateAsync({type:"blob"})],safe+".zip",{type:"application/zip"});
   $("expo").textContent="Guardar o compartir el ZIP";msg("ZIP listo.");
