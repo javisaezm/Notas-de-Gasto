@@ -210,12 +210,13 @@ $("expo").onclick=async()=>{
   const total=Math.round(cols.reduce((t,c)=>t+Math.round(c._imp*100),0))/100;
   aoa.push([]);aoa.push(["TOTAL (€)",total]);
   const ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"]=[{wch:20},...cols.map(()=>({wch:30}))];
+  ws["!cols"]=[{wch:22},...cols.map((_,ci)=>({wch:Math.max(14,...aoa.map(row=>String(row[ci+1]??"").length+2))}))];
   for(let c=1;c<=cols.length;c++){for(const r of [6,7]){const ref=XLSX.utils.encode_cell({r,c});if(ws[ref])ws[ref].z="#,##0.00"}}
   for(const k of Object.keys(ws)){if(k[0]==="!")continue;const {r,c}=XLSX.utils.decode_cell(k),cell=ws[k];
    if(c===0)cell.s={font:{bold:true},fill:{fgColor:{rgb:"F8D7DA"}},alignment:{horizontal:"left"}};
    else cell.s={alignment:{horizontal:"right"}}
   }
+  {const tref=XLSX.utils.encode_cell({r:aoa.length-1,c:1});if(ws[tref]){ws[tref].s={font:{bold:true,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"C0504D"}},alignment:{horizontal:"right"}};ws[tref].z="#,##0.00"}}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Gastos");
   zip.file("Gastos.xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
   const safe=f.name.replace(/[\\/:*?"<>|]/g,"-");
