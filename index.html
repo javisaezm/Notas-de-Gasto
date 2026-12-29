@@ -198,10 +198,12 @@ $("expo").onclick=async()=>{
   const src=items.filter(i=>fold(i.folder).id===cur).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const cols=src.map(i=>{
    const km=i.category===KM,kms=num(i.kms);
-   const base=`${i.date?i.date.replaceAll("-","."):"sin fecha"} - ${i.category} - ${num(i.price).toFixed(2).replace(".",",")}`;
+   const sh=x=>String(x||"?").split(",")[0].trim().slice(0,28),dd=i.date?i.date.replaceAll("-","."):"sin fecha";
+   const desc=km&&(i.from||i.to)?`Kilometraje ${sh(i.from)}-${sh(i.to)}${i.rt?"-"+sh(i.from):""}`:km?i.name:`${dd} - ${i.name}`;
+   const base=desc.replace(/[\\/:*?"<>|]/g,"-").slice(0,120);
    const ext=i.pdf?".pdf":".jpg";let name=base+ext;for(let n=2;used.has(name.toLowerCase());n++)name=`${base} (${n})${ext}`;used.add(name.toLowerCase());
    if(i.pdf||i.url)zip.file(name,(i.pdf||i.url).split(",")[1],{base64:true});
-   return{"Proyecto":"-","Tarea proyecto":"-","Fecha gasto":i.date?i.date.split("-").reverse().join("/"):"","Concepto gasto":i.category,"Descripción":i.name,"Facturable":"No","Cantidad":km?kms:1,"Coste unitario":km?(i.kmRate||(kms?num(i.price)/kms:0.32)):num(i.price),"Divisa":"EURO","Archivo":(i.pdf||i.url)?name:"",_imp:num(i.price)};
+   return{"Proyecto":"-","Tarea proyecto":"-","Fecha gasto":i.date?i.date.split("-").reverse().join("/"):"","Concepto gasto":i.category,"Descripción":desc,"Facturable":"No","Cantidad":km?kms:1,"Coste unitario":km?(i.kmRate||(kms?num(i.price)/kms:0.32)):num(i.price),"Divisa":"EURO","Archivo":(i.pdf||i.url)?name:"",_imp:num(i.price)};
   });
   const fields=["Proyecto","Tarea proyecto","Fecha gasto","Concepto gasto","Descripción","Facturable","Cantidad","Coste unitario","Divisa","Archivo"];
   const aoa=fields.map(f=>[f,...cols.map(c=>c[f])]);
@@ -380,7 +382,7 @@ const KM="Kilometraje";
 let fxRate=1,fxT;
 function setCur(i){
  $("cur").value=i.currency||"EUR";$("orig").value=i.orig||"";$("kms").value=i.kms||"";fxRate=i.rate||1;
- $("origl").hidden=$("cur").value==="EUR";$("kml").hidden=$("category").value!==KM;$("kmbox").hidden=$("kml").hidden;$("photos").hidden=!$("kmbox").hidden;$("pdfrow").hidden=!$("kmbox").hidden;$("full").hidden=!i.url;$("conv").textContent="";$("rate").value=String(i.kmRate||fold($("folder").value).kmRate||0.32).replace(".",",");$("from").value=i.from||"";$("to").value=i.to||"";kmCalc();
+ $("origl").hidden=$("cur").value==="EUR";$("kml").hidden=$("category").value!==KM;$("kmbox").hidden=$("kml").hidden;$("photos").hidden=!$("kmbox").hidden;$("pdfrow").hidden=!$("kmbox").hidden;$("full").hidden=!i.url;$("rt").checked=!!i.rt;$("conv").textContent="";$("rate").value=String(i.kmRate||fold($("folder").value).kmRate||0.32).replace(".",",");$("from").value=i.from||"";$("to").value=i.to||"";kmCalc();
 }
 async function fx(){
  const c=$("cur").value;$("origl").hidden=c==="EUR";
@@ -440,7 +442,7 @@ $("save").onclick=async()=>{
   const r={id,u:Date.now(),url:thumb,pdf,pages,years:+$("years").value,category:$("category").value};
   ["name","date","price","shop","end","folder"].forEach(k=>r[k]=$(k).value.trim());
   r.currency=$("cur").value;r.orig=$("orig").value.trim();r.kms=$("kms").value.trim();r.rate=fxRate;
-  if($("category").value===KM){const sh=x=>x.trim().split(",")[0].slice(0,28),f=sh($("from").value),t=sh($("to").value);const ruta=f||t?`${f||"?"}-${t||"?"}`:"";r.name=(r.date?r.date.replaceAll("-","."):"sin fecha")+" Kilometraje"+(ruta?" "+ruta:"");r.shop="";r.kmRate=num($("rate").value);r.from=$("from").value;r.to=$("to").value}
+  if($("category").value===KM){const sh=x=>x.trim().split(",")[0].slice(0,28),f=sh($("from").value),t=sh($("to").value);const ruta=f||t?`${f||"?"}-${t||"?"}`:"";r.name=(r.date?r.date.replaceAll("-","."):"sin fecha")+" Kilometraje"+(ruta?" "+ruta:"");r.shop="";r.kmRate=num($("rate").value);r.from=$("from").value;r.to=$("to").value;r.rt=$("rt").checked}
   if(fold(r.folder).type==="e"){r.end="";r.years=0}cur=r.folder;
   await tx("put",{...await tx("get",id),...r});await load();if(connected())sync();msg("Guardado.");view("home");fill();
  }catch(e){msg("No se pudo guardar. Inténtalo otra vez.")}
