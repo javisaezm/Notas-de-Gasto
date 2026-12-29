@@ -200,7 +200,7 @@ $("expo").onclick=async()=>{
    const km=i.category===KM,kms=num(i.kms);
    const sh=x=>String(x||"?").split(",")[0].trim().slice(0,28),dd=i.date?i.date.replaceAll("-","."):"sin fecha";
    const desc=km&&(i.from||i.to)?`Kilometraje ${sh(i.from)}-${sh(i.to)}${i.rt?"-"+sh(i.from):""}`:km?i.name:`${dd} - ${i.name}`;
-   const base=desc.replace(/[\\/:*?"<>|]/g,"-").slice(0,120);
+   const base=(desc+" - "+num(i.price).toFixed(2).replace(".",",")).replace(/[\\/:*?"<>|]/g,"-").slice(0,120);
    const ext=i.pdf?".pdf":".jpg";let name=base+ext;for(let n=2;used.has(name.toLowerCase());n++)name=`${base} (${n})${ext}`;used.add(name.toLowerCase());
    if(i.pdf||i.url)zip.file(name,(i.pdf||i.url).split(",")[1],{base64:true});
    return{"Proyecto":"-","Tarea proyecto":"-","Fecha gasto":i.date?i.date.split("-").reverse().join("/"):"","Concepto gasto":i.category,"Descripción":desc,"Facturable":"No","Cantidad":km?kms:1,"Coste unitario":km?(i.kmRate||(kms?num(i.price)/kms:0.32)):num(i.price),"Divisa":"EURO","Archivo":(i.pdf||i.url)?name:"",_imp:num(i.price)};
