@@ -91,10 +91,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 <button class="back">Cancelar</button>
 </section>
 <section id="form" hidden>
-<label>Artículo<input id="name"></label>
 <label>Viaje<select id="folder"></select></label>
-<label>Categoría<select id="category"></select></label>
-<div class="row"><label id="datel">Fecha de compra<input id="date" type="date"></label><label id="pricel">Precio (€)<input id="price" inputmode="decimal"></label></div>
+<label>Descripción<input id="name"></label>
+<label>Concepto gasto<select id="category"></select></label>
+<div class="row" id="daterow"><label id="datel">Fecha gasto<input id="date" type="date"></label><label id="pricel">Cantidad (€)<input id="price" inputmode="decimal"></label></div>
 <div class="row"><label>Moneda<select id="cur"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>JPY</option><option>MXN</option><option>CAD</option><option>BRL</option><option>AUD</option><option>SEK</option><option>NOK</option><option>DKK</option><option>PLN</option><option>CZK</option><option>HUF</option><option>RON</option><option>TRY</option></select></label><label id="origl" hidden>Importe original<input id="orig" inputmode="decimal"></label></div>
 <small id="conv" style="display:block;margin-top:6px"></small>
 <div id="kmbox" hidden>
@@ -105,9 +105,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 <button id="gmaps" style="margin-top:8px">Ver esta ruta en Google Maps</button>
 <small id="rtmsg" style="display:block;margin-top:6px;color:var(--mute)"></small>
 </div>
-<label id="kml" hidden>Kilómetros recorridos<input id="kms" inputmode="decimal"></label>
-<label id="ratel" hidden>€ por km<input id="rate" inputmode="decimal"></label>
-<label id="shopl">Lugar de compra<input id="shop"></label>
+<label id="kml" hidden>Cantidad (km)<input id="kms" inputmode="decimal"></label>
+<label id="ratel" hidden>Coste unitario (€/km)<input id="rate" inputmode="decimal"></label>
+<input id="shop" hidden>
 <div id="war"><label>Duración de la garantía<select id="years"><option value="3">3 años (nuevo)</option><option value="2">2 años</option><option value="1">1 año (segunda mano)</option><option value="5">5 años</option><option value="0">Sin garantía</option></select></label>
 <label>Fin de garantía<input id="end" type="date"></label></div>
 <div class="row"><button class="back">Cancelar</button><button id="save" class="p">Guardar</button></div>
@@ -374,7 +374,7 @@ function parse(t,expense,conf){
  if(!name)doubt.push("name");
  return{date,price,shop,name,category,doubt};
 }
-const FIELDS={name:"artículo",date:"fecha",price:"importe",shop:"lugar",category:"categoría"};
+const FIELDS={name:"descripción",date:"fecha gasto",price:"cantidad (€)",shop:"lugar",category:"concepto gasto"};
 Object.keys(FIELDS).forEach(k=>$(k).addEventListener("input",()=>$(k).classList.remove("duda")));
 const KM="Kilometraje";
 let fxRate=1,fxT;
@@ -397,8 +397,13 @@ async function fx(){
 function kmCalc(){
  const isKm=$("category").value===KM;
  $("kml").hidden=!isKm;$("ratel").hidden=!isKm;$("kmbox").hidden=!isKm;$("photos").hidden=isKm;$("pdfrow").hidden=isKm;
- $("name").closest("label").hidden=isKm;$("cur").closest(".row").hidden=isKm;if(isKm)$("ratel").after($("pricel"));else $("datel").after($("pricel"));$("shopl").hidden=isKm;$("datel").firstChild.textContent=isKm?"Fecha":"Fecha de compra";
+ $("name").closest("label").hidden=isKm;$("cur").closest(".row").hidden=isKm;layoutForm(isKm);$("datel").firstChild.textContent=isKm?"Fecha gasto":"Fecha gasto";
  $("pages").hidden=isKm;if(isKm)$("price").value=(Math.round(num($("kms").value)*num($("rate").value)*100)/100).toFixed(2).replace(".",",");
+}
+function layoutForm(isKm){
+ const ref=$("cur").closest(".row"),d=$("daterow");
+ if(isKm){d.hidden=true;[$("folder").closest("label"),$("datel"),$("category").closest("label"),$("name").closest("label"),$("kmbox"),$("kml"),$("ratel"),$("pricel")].forEach(e=>ref.parentNode.insertBefore(e,ref))}
+ else{d.hidden=false;d.append($("datel"),$("pricel"));[$("folder").closest("label"),$("name").closest("label"),$("category").closest("label"),d].forEach(e=>ref.parentNode.insertBefore(e,ref))}
 }
 ["cur","date"].forEach(k=>$(k).addEventListener("change",fx));
 $("rate").addEventListener("input",kmCalc);
@@ -428,7 +433,7 @@ $("calc").onclick=async()=>{
 $("tname").onchange=async()=>{if(creating)return;const f=fold(cur),n=$("tname").value.trim();if(!f.id||!n){$("tname").value=f.name||"";return}await tx("put",{...await tx("get",f.id),name:n,u:Date.now()});await load();if(connected())sync()};
 $("save").onclick=async()=>{
  if(!col){msg("No se puede guardar en este navegador.");return}
- if(!$("name").value.trim()&&$("category").value!==KM){msg("Escribe el nombre del artículo.");return}
+ if(!$("name").value.trim()&&$("category").value!==KM){msg("Escribe la descripción.");return}
  $("save").disabled=true;
  try{
   const id=editing.id||"t"+Date.now();
