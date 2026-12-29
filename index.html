@@ -119,7 +119,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
@@ -210,6 +210,10 @@ $("expo").onclick=async()=>{
   const ws=XLSX.utils.aoa_to_sheet(aoa);
   ws["!cols"]=[{wch:20},...cols.map(()=>({wch:30}))];
   for(let c=1;c<=cols.length;c++){for(const r of [6,7]){const ref=XLSX.utils.encode_cell({r,c});if(ws[ref])ws[ref].z="#,##0.00"}}
+  for(const k of Object.keys(ws)){if(k[0]==="!")continue;const {r,c}=XLSX.utils.decode_cell(k),cell=ws[k];
+   if(c===0)cell.s={font:{bold:true},fill:{fgColor:{rgb:"F8D7DA"}},alignment:{horizontal:"left"}};
+   else cell.s={alignment:{horizontal:"right"}}
+  }
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Gastos");
   zip.file("Gastos.xlsx",XLSX.write(wb,{bookType:"xlsx",type:"array"}));
   const safe=f.name.replace(/[\\/:*?"<>|]/g,"-");
