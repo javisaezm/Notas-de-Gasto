@@ -459,7 +459,7 @@ open.onupgradeneeded=()=>open.result.createObjectStore("t",{keyPath:"id"});
 open.onsuccess=async()=>{col=open.result;await load();if(!LS.getItem(P+"seen")&&!LS.getItem(P+"prov")&&!LS.getItem(P+"pend"))view("prov");LS.setItem(P+"seen","1");if(connected())sync()};
 open.onerror=()=>msg("No se puede guardar en este navegador.");
 navigator.storage?.persist?.();
-const here=location.origin+location.pathname,Q=new URLSearchParams(location.search),LS=localStorage,P="v_",KEY="97qb6cnjp60ukra";
+const here=location.origin+location.pathname,Q=new URLSearchParams(location.search),LS=localStorage,P="v_",KEY="593z700ehsgopms";
 let token=LS.getItem(P+"rt"),access="",until=0,busy=false,again=false;
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 function cloud(state){const c=$("cloud");c.className=state;c.setAttribute("aria-label",{busy:"Sincronizando con "+PN(),ok:"Sincronizado con "+PN(),err:"Error al sincronizar. Toca para reintentar"}[state]||(connected()?"Sincronizar con "+PN():"Vincular copia de seguridad"))}
